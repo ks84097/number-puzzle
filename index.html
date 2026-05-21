@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Sliding Puzzle Pro</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #14141f, #0b0b11);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        #welcome-screen {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            display: block;
+        }
+
+        #welcome-screen h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px #00d2ff;
+            color: #00d2ff;
+        }
+
+        .game-wrapper {
+            display: none;
+            grid-template-columns: 320px 1fr 340px;
+            gap: 30px;
+            max-width: 1350px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            align-items: start;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 420px;
+            justify-content: flex-start;
+        }
+
+        .game-area h2 {
+            font-size: 2.2rem;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px #00d2ff;
+            color: #00d2ff;
+        }
+
+        .panel-section {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .left-border { border-left: 4px solid #00ff88; }
+        .right-border { border-left: 4px solid #00d2ff; }
+
+        .panel-section h3, .welcome-section h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .left-border h3 { color: #00ff88; }
+        .right-border h3 { color: #00d2ff; }
+
+        .welcome-section {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: #1a1a26;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00d2ff;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+        }
+
+        .level-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .lvl-btn {
+            flex: 1;
+            padding: 12px 5px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .lvl-btn.active {
+            background: #00d2ff;
+            color: #111119;
+            box-shadow: 0 0 15px #00d2ff;
+            border-color: #00d2ff;
+        }
+
+        .rules-list {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+
+        .rules-list li {
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .rules-list strong {
+            color: #00ff88;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .dashboard span {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        #puzzle-container {
+            display: grid;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.01);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            background: linear-gradient(135deg, #00d2ff, #0066ff);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.2);
+            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), background 0.3s;
+        }
+
+        .tile:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 20px #00d2ff;
+        }
+
+        .tile.correct-position {
+            background: linear-gradient(135deg, #00ff88, #009955) !important;
+            box-shadow: 0 0 20px #00ff88 !important;
+        }
+
+        .tile.wrong-position {
+            background: linear-gradient(135deg, #ff3366, #bb0033) !important;
+            box-shadow: 0 0 15px #ff3366 !important;
+        }
+
+        .empty {
+            background: transparent !important;
+            box-shadow: none !important;
+            cursor: default;
+            border: 2px dashed rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-start {
+            width: 100%;
+            margin-top: 15px;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #111119;
+            background: #00ff88;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+            transition: 0.3s;
+        }
+
+        .btn-start:hover {
+            box-shadow: 0 0 25px #00ff88;
+            transform: scale(1.02);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #111119;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-reset {
+            background: #00ff88;
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-new-game {
+            background: #00d2ff;
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3);
+        }
+
+        .btn-hint {
+            background: #ffd700;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-action:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 5px;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 8px 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .leaderboard-table th {
+            color: #00ff88;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        .leaderboard-table tr:nth-child(1) td { color: #ffd700; font-weight: bold; }
+        .leaderboard-table tr:nth-child(2) td { color: #c0c0c0; font-weight: bold; }
+        .leaderboard-table tr:nth-child(3) td { color: #cd7f32; font-weight: bold; }
+
+        #win-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1f1f2e, #11111a);
+            padding: 40px;
+            border-radius: 25px;
+            border: 2px solid #00ff88;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            transform: scale(0.7);
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popUp {
+            to { transform: scale(1); }
+        }
+
+        .modal-content h2 {
+            font-size: 2.8rem;
+            color: #ffd700;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            color: #fff;
+            margin: 10px 0 25px 0;
+            line-height: 1.6;
+        }
+
+        .modal-content span {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .btn-close-modal {
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #111119;
+            background: #00ff88;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+            transition: 0.2s;
+        }
+
+        .btn-close-modal:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #00ff88;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            z-index: 99999;
+            border-radius: 50%;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+
+        .developer-credit {
+            margin-top: 30px;
+            font-size: 1.05rem;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .developer-credit span {
+            color: #00ff88;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        @media (max-width: 1024px) {
+            .game-wrapper { 
+                grid-template-columns: 1fr;
+                max-width: 500px;
+            }
+            .side-panel { min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <h1>Number Puzzle</h1>
+        
+        <div class="welcome-section">
+            <h3>👤 अपना नाम दर्ज करें:</h3>
+            <input type="text" id="player-name-input" value="Player 1">
+        </div>
+
+        <div class="welcome-section">
+            <h3>🎮 लेवल (कठिनाई) चुनें:</h3>
+            <div class="level-buttons">
+                <button id="welcome-3" class="lvl-btn active" onclick="setInitialLevel(3)">Easy (3x3)</button>
+                <button id="welcome-4" class="lvl-btn" onclick="setInitialLevel(4)">Hard (4x4)</button>
+                <button id="welcome-5" class="lvl-btn" onclick="setInitialLevel(5)">Expert (5x5)</button>
+            </div>
+        </div>
+
+        <button class="btn-start" onclick="startGame()">Start Game 🚀</button>
+    </div>
+
+
+    <div class="game-wrapper" id="game-container">
+        
+        <div class="side-panel">
+            <div class="panel-section left-border" style="background: transparent; padding: 0;">
+                <h3>🏆 Highest Scores</h3>
+                <div id="leaderboard-container"></div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <h2>Number Puzzle</h2>
+            <div class="dashboard">
+                <div>खिलाड़ी: <span id="display-player">Player 1</span></div>
+                <div>चालें: <span id="moves-count">0</span></div>
+                <div>समय: <span id="timer">00:00</span></div>
+            </div>
+            <div id="puzzle-container"></div>
+            
+            <div class="control-buttons">
+                <button class="btn-action btn-hint" onclick="showHint()">Show Hint 💡</button>
+                <button class="btn-action btn-reset" onclick="resetGame()">Restart Game</button>
+                <button class="btn-action btn-new-game" onclick="backToWelcome()">New Game 👤</button>
+            </div>
+        </div>
+
+        <div class="side-panel">
+            <div class="panel-section right-border" style="background: transparent; padding: 0;">
+                <h3>📜 गेम के नियम</h3>
+                <ul class="rules-list">
+                    <li>किसी भी नंबर पर क्लिक करके गेम और टाइमर स्टार्ट करें।</li>
+                    <li><strong>मल्टीपल自由 मूव सपोर्ट:</strong> आप एक पूरी लाइन एक साथ खिसका सकते हैं!</li>
+                    <li>सभी नंबर्स को क्रम से <strong>(1, 2, 3...)</strong> व्यवस्थित करें।</li>
+                    <li>फंसने पर <strong>Show Hint 💡</strong> दबाएं, सही पोजीशन हरी (Green) और गलत लाल (Red) दिखेगी!</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="win-modal">
+        <div class="modal-content">
+            <h2>🎉 VICTORY! 🎉</h2>
+            <p id="win-modal-text">शानदार खेल! आपने गेम पूरा कर लिया है।</p>
+            <button class="btn-close-modal" onclick="closeWinModal()">Awesome! 👍</button>
+        </div>
+    </div>
+
+    <div class="developer-credit">
+        Designed & Developed by <span>Kuldeep Kumar Sharma</span>
+    </div>
+
+    <script>
+        const welcomeScreen = document.getElementById("welcome-screen");
+        const gameContainer = document.getElementById("game-container");
+        const container = document.getElementById("puzzle-container");
+        const movesDisplay = document.getElementById("moves-count");
+        const timerDisplay = document.getElementById("timer");
+        const playerNameInput = document.getElementById("player-name-input");
+        const displayPlayer = document.getElementById("display-player");
+        const winModal = document.getElementById("win-modal");
+        const winModalText = document.getElementById("win-modal-text");
+        
+        let gridSide = 3; 
+        let tiles = [];
+        let moves = 0;
+        let timerInterval = null;
+        let seconds = 0;
+        let isTimerRunning = false; 
+        let confettiInterval = null;
+        let isHintActive = false; 
+
+        // --- 🎵 SOUND SYSTEM ---
+        let audioCtx = null;
+        let bgOscillator = null;
+        let bgGainNode = null;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                console.log("Audio node issue");
+            }
+        }
+
+        function playClickSound() {
+            initAudio();
+            if (!audioCtx || audioCtx.state === 'suspended') return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime); 
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime); 
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1); 
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } catch(e) {}
+        }
+
+        function playHintSound() {
+            initAudio();
+            if (!audioCtx || audioCtx.state === 'suspended') return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime); 
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch(e) {}
+        }
+
+        function playVictorySound() {
+            initAudio();
+            if (!audioCtx || audioCtx.state === 'suspended') return;
+            try {
+                let notes = [261.63, 329.63, 392.00, 523.25]; 
+                notes.forEach((freq, index) => {
+                    setTimeout(() => {
+                        let osc = audioCtx.createOscillator();
+                        let gainNode = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                        osc.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.4);
+                    }, index * 150);
+                });
+            } catch(e) {}
+        }
+
+        function startBackgroundMusic() {
+            initAudio();
+            if (!audioCtx || bgOscillator) return;
+            try {
+                bgOscillator = audioCtx.createOscillator();
+                bgGainNode = audioCtx.createGain();
+                bgOscillator.type = 'triangle';
+                bgOscillator.frequency.setValueAtTime(110, audioCtx.currentTime); 
+                bgGainNode.gain.setValueAtTime(0.03, audioCtx.currentTime); 
+                bgOscillator.connect(bgGainNode);
+                bgGainNode.connect(audioCtx.destination);
+                bgOscillator.start();
+
+                setInterval(() => {
+                    if(bgOscillator && isTimerRunning) {
+                        let tones = [110, 130.81, 146.83, 164.81]; 
+                        let randomTone = tones[Math.floor(Math.random() * tones.length)];
+                        bgOscillator.frequency.exponentialRampToValueAtTime(randomTone, audioCtx.currentTime + 2);
+                    }
+                }, 4000);
+            } catch(e) {}
+        }
+
+        function stopBackgroundMusic() {
+            if (bgOscillator) {
+                try {
+                    bgOscillator.stop();
+                    bgOscillator.disconnect();
+                } catch(e) {}
+                bgOscillator = null;
+            }
+        }
+
+        const defaultScores = [
+            { name: "AlphaBot", moves: 45, time: 38, mode: "3x3" },
+            { name: "Slayer_99", moves: 52, time: 45, mode: "3x3" },
+            { name: "Matrix", moves: 68, time: 58, mode: "3x3" },
+            { name: "GrandMaster", moves: 110, time: 95, mode: "4x4" },
+            { name: "Nexus_X", moves: 135, time: 120, mode: "4x4" },
+            { name: "Titan_5", moves: 195, time: 170, mode: "5x5" },
+            { name: "CyberGamer", moves: 210, time: 185, mode: "5x5" },
+            { name: "Zenith", moves: 240, time: 215, mode: "5x5" },
+            { name: "Vortex", moves: 280, time: 250, mode: "5x5" },
+            { name: "Omega", moves: 330, time: 310, mode: "5x5" }
+        ];
+
+        function setInitialLevel(size) {
+            initAudio(); 
+            playClickSound(); 
+            gridSide = size;
+            document.getElementById("welcome-3").classList.toggle("active", size === 3);
+            document.getElementById("welcome-4").classList.toggle("active", size === 4);
+            document.getElementById("welcome-5").classList.toggle("active", size === 5);
+        }
+
+        function startGame() {
+            initAudio(); 
+            playClickSound(); 
+            startBackgroundMusic(); 
+            
+            displayPlayer.innerText = playerNameInput.value.trim() || "Player 1";
+            welcomeScreen.style.display = "none";
+            gameContainer.style.display = "grid";
+            
+            if (!localStorage.getItem("puzzleScores")) {
+                localStorage.setItem("puzzleScores", JSON.stringify(defaultScores));
+            }
+            
+            updateLeaderboardDisplay();
+            resetGame();
+        }
+
+        function backToWelcome() {
+            playClickSound(); 
+            stopBackgroundMusic(); 
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            gameContainer.style.display = "none";
+            welcomeScreen.style.display = "block";
+            closeWinModal();
+        }
+
+        function initTiles() {
+            tiles = [];
+            let totalTiles = gridSide * gridSide;
+            for (let i = 1; i < totalTiles; i++) {
+                tiles.push(i);
+            }
+            tiles.push(0);
+        }
+
+        function renderBoard() {
+            container.innerHTML = "";
+            
+            let tileSize = '120px';
+            if (gridSide === 4) tileSize = '90px';
+            if (gridSide === 5) tileSize = '75px';
+
+            container.style.gridTemplateColumns = `repeat(${gridSide}, ${tileSize})`;
+            container.style.gridTemplateRows = `repeat(${gridSide}, ${tileSize})`;
+
+            tiles.forEach((tile, index) => {
+                const tileDiv = document.createElement("div");
+                
+                if (gridSide === 3) tileDiv.style.fontSize = "2.5rem";
+                else if (gridSide === 4) tileDiv.style.fontSize = "1.8rem";
+                else tileDiv.style.fontSize = "1.5rem";
+                
+                if (tile === 0) {
+                    tileDiv.classList.add("tile", "empty");
+                } else {
+                    tileDiv.classList.add("tile");
+                    tileDiv.innerText = tile;
+                    tileDiv.onclick = () => handleTileClick(index);
+
+                    if (isHintActive) {
+                        let correctValue = index + 1;
+                        if (tile === correctValue) {
+                            tileDiv.classList.add("correct-position");
+                        } else {
+                            tileDiv.classList.add("wrong-position");
+                        }
+                    }
+                }
+                container.appendChild(tileDiv);
+            });
+            movesDisplay.innerText = moves;
+            checkWin();
+        }
+
+        function showHint() {
+            if (isHintActive || tiles.length === 0) return; 
+            playHintSound(); 
+            isHintActive = true;
+            renderBoard(); 
+
+            setTimeout(() => {
+                isHintActive = false;
+                renderBoard();
+            }, 2000);
+        }
+
+        function handleTileClick(index) {
+            playClickSound(); 
+            if (!isTimerRunning) {
+                startTimer();
+            }
+            moveTile(index);
+        }
+
+        function moveTile(index) {
+            const emptyIndex = tiles.indexOf(0);
+            const row = Math.floor(index / gridSide);
+            const col = index % gridSide;
+            const emptyRow = Math.floor(emptyIndex / gridSide);
+            const emptyCol = emptyIndex % gridSide;
+
+            let moved = false;
+
+            if (row === emptyRow) {
+                const step = col < emptyCol ? 1 : -1;
+                for (let c = emptyCol; c !== col; c -= step) {
+                    tiles[row * gridSide + c] = tiles[row * gridSide + (c - step)];
+                }
+                tiles[index] = 0;
+                moved = true;
+            } 
+            else if (col === emptyCol) {
+                const step = row < emptyRow ? 1 : -1;
+                for (let r = emptyRow; r !== row; r -= step) {
+                    tiles[r * gridSide + col] = tiles[(r - step) * gridSide + col];
+                }
+                tiles[index] = 0;
+                moved = true;
+            }
+
+            if (moved) {
+                moves++;
+                renderBoard();
+            }
+        }
+
+        function shuffleTiles() {
+            for (let i = tiles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+            }
+        }
+
+        function startTimer() {
+            isTimerRunning = true;
+            timerInterval = setInterval(() => {
+                seconds++;
+                let mins = Math.floor(seconds / 60);
+                let secs = seconds % 60;
+                timerDisplay.innerText = 
+                    `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }, 1000);
+        }
+
+        function resetGame() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            isHintActive = false; 
+            seconds = 0;
+            moves = 0;
+            timerDisplay.innerText = "00:00";
+            closeWinModal();
+            
+            initTiles();
+            shuffleTiles();
+            renderBoard();
+        }
+
+        function saveScore(name, finalMoves, finalTime, mode) {
+            let scores = JSON.parse(localStorage.getItem("puzzleScores")) || defaultScores;
+            scores.push({ name: name, moves: finalMoves, time: finalTime, mode: mode });
+            scores.sort((a, b) => {
+                if (a.moves !== b.moves) return a.moves - b.moves;
+                return a.time - b.time;
+            });
+            scores = scores.slice(0, 10);
+            localStorage.setItem("puzzleScores", JSON.stringify(scores));
+            updateLeaderboardDisplay();
+        }
+
+        function updateLeaderboardDisplay() {
+            const boardContainer = document.getElementById("leaderboard-container");
+            let scores = JSON.parse(localStorage.getItem("puzzleScores")) || defaultScores;
+
+            let tableHtml = `
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>रैंक</th>
+                            <th>नाम</th>
+                            <th>चालें</th>
+                            <th>समय</th>
+                            <th>मोड</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            scores.forEach((score, idx) => {
+                let mins = Math.floor(score.time / 60);
+                let secs = score.time % 60;
+                let formattedTime = `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                
+                tableHtml += `
+                    <tr>
+                        <td>#${idx + 1}</td>
+                        <td>${score.name}</td>
+                        <td>${score.moves}</td>
+                        <td>${formattedTime}</td>
+                        <td>${score.mode}</td>
+                    </tr>
+                `;
+            });
+
+            tableHtml += '</tbody></table>';
+            boardContainer.innerHTML = tableHtml;
+        }
+
+        function spawnConfetti() {
+            const colors = ['#00ff88', '#00d2ff', '#ffd700', '#ff0055', '#ff9900', '#00ffff'];
+            confettiInterval = setInterval(() => {
+                for (let i = 0; i < 5; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's'; 
+                    confetti.style.opacity = Math.random();
+                    document.body.appendChild(confetti);
+                    setTimeout(() => { confetti.remove(); }, 4000);
+                }
+            }, 150);
+        }
+
+        function closeWinModal() {
+            playClickSound(); 
+            winModal.style.display = "none";
+            clearInterval(confettiInterval);
+        }
+
+        function checkWin() {
+            let winPattern = [];
+            let totalTiles = gridSide * gridSide;
+            for(let i=1; i<totalTiles; i++) winPattern.push(i);
+            winPattern.push(0);
+
+            if (JSON.stringify(tiles) === JSON.stringify(winPattern)) {
+                if(moves > 0) {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    playVictorySound(); 
+                    
+                    let name = displayPlayer.innerText;
+                    let modeText = `${gridSide}x${gridSide}`;
+                    saveScore(name, moves, seconds, modeText);
+
+                    let mins = Math.floor(seconds / 60);
+                    let secs = seconds % 60;
+                    let formattedTime = `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+                    setTimeout(() => {
+                        winModalText.innerHTML = `अद्भुत <span>${name}</span>! आपने <span>${modeText}</span> लेवल को मात्र <span>${moves} चालों</span> और <span>${formattedTime} समय</span> में फतह कर लिया है!`;
+                        winModal.style.display = "flex";
+                        spawnConfetti();
+                    }, 300);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
